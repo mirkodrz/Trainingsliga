@@ -417,10 +417,39 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-b);margin:0;p
   padding:14px;margin:0 14px 10px}
 .rank-chart-card svg{width:100%;height:auto;display:block}
 
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ── Splash Screen ── */
+.splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#2B1810 0%,#5A2E1F 40%,#6B3A2A 70%,#3D1F12 100%);
+  animation:splashFade .6s ease 2.4s forwards;pointer-events:all}
+.splash.gone{pointer-events:none}
+.splash-skull{font-size:3rem;margin-bottom:6px;opacity:.9;animation:splashPulse 1.2s ease-in-out infinite alternate}
+.splash-title{font-family:'Oswald',sans-serif;font-size:2.4rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;color:#F0E8E0;line-height:1.1;
+  text-align:center;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.splash-sub{font-family:'Oswald',sans-serif;font-size:1.1rem;font-weight:500;
+  letter-spacing:.12em;text-transform:uppercase;color:#C4896E;margin-top:8px;
+  text-align:center}
+.splash-motto{font-family:'Source Sans 3',sans-serif;font-size:.95rem;font-weight:400;
+  font-style:italic;color:rgba(240,232,224,.55);margin-top:16px;letter-spacing:.03em}
+.splash-ball{position:absolute;opacity:.06;font-size:6rem}
+.splash-ball.tl{top:12%;left:8%}.splash-ball.br{bottom:10%;right:6%}
+@keyframes splashFade{to{opacity:0;visibility:hidden}}
+@keyframes splashPulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}
+  .splash{display:none}}
 </style>
 </head>
 <body>
+<div class="splash" id="splash">
+  <span class="splash-ball tl">⚽</span>
+  <span class="splash-ball br">⚽</span>
+  <div class="splash-skull">☠️</div>
+  <div class="splash-title">Trainingsliga</div>
+  <div class="splash-sub">Die Echte Vierte</div>
+  <div class="splash-motto">Kommt halt einfach</div>
+</div>
 <div id="app"></div>
 <div id="modal-root"></div>
 <div id="toast-wrap"></div>
@@ -2739,6 +2768,10 @@ function undoToast(msg){
   await initFirebase();
   await load();
   R();
+  /* Splash entfernen nach Animation */
+  const splash=document.getElementById('splash');
+  if(splash){splash.addEventListener('animationend',()=>{splash.remove()});
+    setTimeout(()=>{splash.remove()},3200)}
   /* Auto-Monatsbonus: Prüfe beim Start ob Vormonats-Bonus vergeben werden muss */
   await checkAutoMonthlyBonus();
 })();
