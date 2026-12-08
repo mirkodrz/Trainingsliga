@@ -865,7 +865,6 @@ function addPlayer(name){
       const weeksPassed=Math.max(1,Math.round((nowD-sStart)/(7*864e5)));
       const ptsPerWeek=Math.round(avg/weeksPassed);
       const remainder=avg-ptsPerWeek*weeksPassed;
-      let ts=Date.now();
       for(let w=0;w<weeksPassed;w++){
         const wDate=new Date(sStart);
         wDate.setDate(wDate.getDate()+w*7);
@@ -873,7 +872,7 @@ function addPlayer(name){
         const wPts=ptsPerWeek+(w===weeksPassed-1?remainder:0);
         if(wPts===0)continue;
         S.entries.push({id:uid(),playerId:p.id,points:wPts,category:'Startbonus',
-          comment:`Einstieg KW ${w+1}/${weeksPassed} (Ø${avg})`,date:dateStr,timestamp:ts++,batchId:batch});
+          comment:`Einstieg KW ${w+1}/${weeksPassed} (Ø${avg})`,date:dateStr,timestamp:wDate.getTime()+w,batchId:batch});
       }
     }else{
       S.entries.push({id:uid(),playerId:p.id,points:avg,category:'Startbonus',
@@ -2423,7 +2422,7 @@ app.addEventListener('click',e=>{
       const injWeeks=Math.max(1,Math.round((injEnd-injStart)/(7*864e5)));
       const ptsPerWeek=Math.round(medPts/injWeeks);
       const injRemainder=medPts-ptsPerWeek*injWeeks;
-      const injBatch=uid();let injTs=Date.now();
+      const injBatch=uid();
       for(let w=0;w<injWeeks;w++){
         const wDate=new Date(injStart);
         wDate.setDate(wDate.getDate()+w*7);
@@ -2432,7 +2431,7 @@ app.addEventListener('click',e=>{
         if(wPts===0)continue;
         S.entries.push({id:uid(),playerId:inj.playerId,points:wPts,category:'Verletzungsausgleich',
           comment:`${fmtDate(inj.startDate)}–${fmtDate(inj.endDate)} KW ${w+1}/${injWeeks} (Median ${medPts}, ID:${inj.id})`,
-          date:dateStr,timestamp:injTs++,batchId:injBatch});
+          date:dateStr,timestamp:wDate.getTime()+w,batchId:injBatch});
       }
       const p=S.players.find(pl=>pl.id===inj.playerId);
       tInjuryConfirm=null;save();toast(`+${medPts} Punkte für ${p?p.name:'Spieler'} auf ${injWeeks} Wochen verteilt`);R();break}
